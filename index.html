@@ -196,6 +196,13 @@ body.dbo #hint{display:none}
 .fcmr span{flex:1;font-size:14px}
 .fcmr button{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:4px 10px;font:600 12px system-ui;cursor:pointer;white-space:nowrap}
 .fcmr button.off{background:transparent;color:inherit;border-color:var(--line)}
+
+#mvz{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+#mvz .mvq{position:absolute;border:2px dashed #2f80ff;background:rgba(47,128,255,.25);border-radius:4px;box-sizing:border-box}
+#mvc{position:fixed;z-index:22;display:flex;gap:6px;transform:translate(-50%,0)}
+#mvc[hidden]{display:none}
+#mvc button{width:34px;height:30px;border-radius:8px;border:2px solid #fff;font:800 16px system-ui;color:#fff;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#mvc .ok{background:#1fa84f}#mvc .no{background:#c0392b}
 </style></head><body>
 <div id="bossz"></div><div id="bar">
 <button id="pvb">Ver como jogador</button><button id="pmb">Permissões</button><button id="nkb" hidden>Apelido</button><button id="ivb">Convidar</button><button id="musb">Música</button><button id="edb">Editar barra</button><button id="edl" class="ctl">◀</button><button id="edr" class="ctl">▶</button><button id="edz" class="ctl">Restaurar</button>
@@ -264,7 +271,7 @@ body.dbo #hint{display:none}
 <div class="fr"><button id="mcx">Fechar</button></div></div></div>
 <div id="musp" hidden><span id="mpn">🎵</span><button id="mpa" hidden>Ativar som</button><input id="mpv2" type="range" min="0" max="100" value="80" style="width:80px"><button id="mpm">🔊</button><button class="mpx" id="mpx" title="Minimizar">–</button><audio id="mau" autoplay></audio></div>
 <div id="asb" hidden><span id="ast"></span><button id="asd" class="on">Concluir</button></div>
-<div id="toast" hidden></div>
+<div id="toast" hidden></div><div id="mvz"></div><div id="mvc" hidden><button class="ok" id="mvok" title="Confirmar movimento">✓</button><button class="no" id="mvno" title="Voltar para onde estava">✕</button></div>
 <div id="ib" hidden><b>Inimigos</b><button id="imH">Heróis</button><button id="imR">Aleatorizar</button><button id="imV">Vagar</button><label style="display:flex;gap:4px;align-items:center;font-size:12px" title="Distância em que inimigos veem heróis e vão até eles (0 = não veem)">Visão <input id="vis" type="number" min="0" max="100" value="30" style="width:56px"> casas</label><span id="it"></span></div>
 <div id="dpm" hidden><div class="card"><b>Dados</b>
 <div class="fr" id="dpd" style="flex-wrap:wrap;gap:6px;margin:8px 0"></div>
@@ -355,7 +362,7 @@ function world(w,h){W=w;H=h;bx=by=0;fog.width=w;fog.height=h;const g=fog.getCont
 world(W,H);
 function size(){cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr;drawNow()}
 new ResizeObserver(size).observe(cv);
-var dq=0;function draw(){pubSoon();if(!dq)dq=requestAnimationFrame(()=>{dq=0;drawNow();try{bossTick()}catch(e){}})}
+var dq=0;function draw(){pubSoon();if(!dq)dq=requestAnimationFrame(()=>{dq=0;drawNow();try{bossTick()}catch(e){}try{mvUI()}catch(e){}})}
 const MIP=new WeakMap();function mip(I,dw,dh){const W0=I.width,H0=I.height;if(!W0||!H0)return I;const need=Math.max(dw/W0,dh/H0)*sc*dpr;if(need>=.6)return I;let f=1;while(f/2>=need&&f>1/64)f/=2;let m=MIP.get(I);if(!m){m=new Map();MIP.set(I,m)}let c=m.get(f);if(!c){let src=I,cf=1;while(cf/2>=f){const nc=document.createElement('canvas');nc.width=Math.max(1,Math.round(W0*cf/2));nc.height=Math.max(1,Math.round(H0*cf/2));const g=nc.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,nc.width,nc.height);src=nc;cf/=2;m.set(cf,nc)}c=src}return c}
 function drawNow(){
 cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
@@ -405,9 +412,15 @@ last=p;if(drag.t||drag.grp)liveTick();draw()});
 const snap=(v,n=1)=>n%2?Math.floor(v/grid)*grid+grid/2:Math.round(v/grid)*grid;
 const up=()=>{if(drag&&drag.gz)gzUp();if(drag&&drag.wd)wallUp();if(drag&&drag.ib)iniUp();if(drag&&drag.tap&&Math.hypot(last.sx-drag.sx,last.sy-drag.sy)<6&&!lnN)placeMk(drag.tap);if(drag&&drag.grp){const l=drag.ld,dx=snap(l.x,l.w||1)-drag.o.get(l).x,dy=snap(l.y,l.h||1)-drag.o.get(l).y;if([...drag.o].some(([k,o])=>blocked(k.x,k.y,o.x+dx,o.y+dy)))for(const[k,o]of drag.o){k.x=o.x;k.y=o.y}else for(const[k,o]of drag.o){k.x=o.x+dx;k.y=o.y+dy}}
 else if(drag&&drag.t){const t=drag.t,sx=snap(t.x,t.w||1),sy=snap(t.y,t.h||1);if(blocked(t.x,t.y,sx,sy)){t.x=drag.x0;t.y=drag.y0}else{t.x=sx;t.y=sy}}
-if(drag&&ROLE==='gm'&&(drag.t||drag.grp)&&window.MESA_BC){const L=drag.grp?[...drag.o.keys()]:[drag.t];bcLive({t:'live',fin:1,m:L.filter(t=>t.u).map(t=>({u:t.u,x:Math.round(t.x),y:Math.round(t.y)}))})}if(drag&&(drag.t||drag.grp)){const E=drag.grp?[...drag.o].map(([k,o])=>({t:k,x:o.x,y:o.y})):[{t:drag.t,x:drag.x0,y:drag.y0}];if(E.some(e=>e.t.x!==e.x||e.t.y!==e.y)){UNDO.push(E);if(UNDO.length>60)UNDO.shift()}}if(drag){draw();if(!drag.box&&!drag.pan)save();if((drag.t||drag.grp)&&ROLE!=='gm'&&cs&&window.MESA_SEND)sendMoves(drag)}drag=null};
-const UNDO=[];
-function undoMove(){while(UNDO.length){const E=UNDO.pop().filter(e=>tokens.includes(e.t));if(!E.length)continue;E.forEach(e=>{e.t.x=e.x;e.t.y=e.y});const m=E.filter(e=>e.t.u).map(e=>({u:e.t.u,x:Math.round(e.x),y:Math.round(e.y),g:gzOf(e.t)}));if(ROLE==='gm'){if(window.MESA_BC)bcLive({t:'live',fin:1,m:m.map(({u,x,y})=>({u,x,y}))});lastTok='';pubSoon()}else if(window.MESA_SEND)window.MESA_SEND({t:'mv',m});draw();save();toast('Movimento desfeito.');return}toast('Nada para desfazer.')}
+if(drag&&ROLE==='gm'&&(drag.t||drag.grp)&&window.MESA_BC){const L=drag.grp?[...drag.o.keys()]:[drag.t];bcLive({t:'live',fin:1,m:L.filter(t=>t.u).map(t=>({u:t.u,x:Math.round(t.x),y:Math.round(t.y)}))})}if(drag&&(drag.t||drag.grp)){const E=drag.grp?[...drag.o].map(([k,o])=>({t:k,x:o.x,y:o.y})):[{t:drag.t,x:drag.x0,y:drag.y0}];if(E.some(e=>e.t.x!==e.x||e.t.y!==e.y)){UNDO.push(E);if(UNDO.length>60)UNDO.shift();MVP=E.filter(e=>e.t.x!==e.x||e.t.y!==e.y)}}if(drag){draw();if(!drag.box&&!drag.pan)save();if((drag.t||drag.grp)&&ROLE!=='gm'&&cs&&window.MESA_SEND)sendMoves(drag)}drag=null};
+const UNDO=[];let MVP=null;
+function mvSend(E){const m=E.filter(e=>e.t.u).map(e=>({u:e.t.u,x:Math.round(e.t.x),y:Math.round(e.t.y),g:gzOf(e.t)}));if(ROLE==='gm'){if(window.MESA_BC)bcLive({t:'live',fin:1,m:m.map(({u,x,y})=>({u,x,y}))});lastTok='';pubSoon()}else if(window.MESA_SEND)window.MESA_SEND({t:'mv',m})}
+function mvBack(){const E=(MVP||[]).filter(e=>tokens.includes(e.t));MVP=null;if(!E.length){mvUI();return}E.forEach(e=>{e.t.x=e.x;e.t.y=e.y});const i=UNDO.lastIndexOf(UNDO[UNDO.length-1]);if(i>=0)UNDO.pop();mvSend(E);draw();save()}
+function mvUI(){const Z=$('#mvz'),C=$('#mvc');if(!Z||!C)return;const E=(MVP||[]).filter(e=>tokens.includes(e.t)&&(e.t.x!==e.x||e.t.y!==e.y));if(!E.length){if(Z.childElementCount)Z.innerHTML='';C.hidden=true;MVP=E.length?MVP:null;return}const r=cv.getBoundingClientRect();while(Z.childElementCount<E.length){const d=document.createElement('div');d.className='mvq';Z.append(d)}while(Z.childElementCount>E.length)Z.lastChild.remove();
+E.forEach((e,i)=>{const w=(e.t.w||1)*grid*sc,h=(e.t.h||1)*grid*sc,d=Z.children[i];d.style.left=(r.left+e.x*sc+ox-w/2)+'px';d.style.top=(r.top+e.y*sc+oy-h/2)+'px';d.style.width=w+'px';d.style.height=h+'px'});
+const L=E[0].t;C.hidden=false;C.style.left=(r.left+L.x*sc+ox)+'px';C.style.top=(r.top+L.y*sc+oy+(L.h||1)*grid*sc/2+6)+'px'}
+$('#mvok').onclick=()=>{MVP=null;mvUI()};$('#mvno').onclick=()=>mvBack();
+function undoMove(){MVP=null;while(UNDO.length){const E=UNDO.pop().filter(e=>tokens.includes(e.t));if(!E.length)continue;E.forEach(e=>{e.t.x=e.x;e.t.y=e.y});const m=E.filter(e=>e.t.u).map(e=>({u:e.t.u,x:Math.round(e.x),y:Math.round(e.y),g:gzOf(e.t)}));if(ROLE==='gm'){if(window.MESA_BC)bcLive({t:'live',fin:1,m:m.map(({u,x,y})=>({u,x,y}))});lastTok='';pubSoon()}else if(window.MESA_SEND)window.MESA_SEND({t:'mv',m});draw();save();toast('Movimento desfeito.');return}toast('Nada para desfazer.')}
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||(e.key!=='z'&&e.key!=='Z'))return;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.tagName==='SELECT'||a.isContentEditable))return;if(drag)return;e.preventDefault();undoMove()});
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function zoom(f,a,b){const r=cv.getBoundingClientRect();a??=r.width/2;b??=r.height/2;const n=Math.min(12,Math.max(.1,sc*f));ox=a-(a-ox)*n/sc;oy=b-(b-oy)*n/sc;sc=n;draw()}
@@ -571,7 +584,7 @@ function showFix(){renderInf();if(!fix){mk=null;lnN=0;pen=false;cmb=1}$('#cbv').
 $('#dcn').onclick=()=>{fix=null;wpOpen=false;showFix();draw()};
 let toT;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toT);toT=setTimeout(()=>{e.hidden=true},4500)}
 let CB=null;
-function applyDmg(t){if(fix&&fix.sp)return spApply(t);const n=Math.max(1,Math.min(20,cmb|0||1));if(n===1||/^cura/.test(fix.key))return applyDmg1(t);
+function applyDmg(t){if(fix&&fix.sp)return spApply(t);if(sHitMk&&t!==tgt&&!(maxOf(t)>0&&curS(t,0)===0&&false))sHitMk.forEach(k=>mkAdd(t,k.n,k.d,k.dur,'d'));const n=Math.max(1,Math.min(20,cmb|0||1));if(n===1||/^cura/.test(fix.key))return applyDmg1(t);
 const sv=TM,buf=[],sc0=CB;TM=buf;CB={dmg:0,ab:0,lost:0};let c;try{for(let i=0;i<n;i++)applyDmg1(t)}finally{TM=sv;c=CB;CB=sc0}
 const p=tlb(t.pid),who=p?p.name:t.l,m0=buf[0]||'',i0=m0.indexOf(' em '+who+': '),head=i0>0?m0.slice(0,i0):m0;
 if(!c.dmg){say(m0);return}
@@ -601,7 +614,7 @@ const had=!!mk||!!lnN,r=confirmArea0();if(r!==false&&(lnN?true:(had&&mk===null))
 return confirmArea0()}
 function confirmArea0(){giSync();if(lnN&&tgt){return confirmLine()}if(!mk)return;if(isAtk()&&tgt&&!sNoR){const ri=rangeInfo(mk);if(!ri.ok){toast('Fora de alcance: '+nameOf(tgt)+' alcança '+ri.a+' casa'+(ri.a>1?'s':'')+' e o alvo está a '+ri.d+'.');return false}}const t=mk.t,n=1+2*fixA;if(n===1&&t){applyDmg(t);mk=null;draw();return}
 const R=mkRect(),x0=R.x,x1=R.x+R.w,y0=R.y,y1=R.y+R.h,eps=1;
-const list=tokens.filter(q=>!(fix.gi&&q===tgt)&&(q===t||(q.x+(q.w||1)*grid/2>x0+eps&&q.x-(q.w||1)*grid/2<x1-eps&&q.y+(q.h||1)*grid/2>y0+eps&&q.y-(q.h||1)*grid/2<y1-eps)));
+const list=tokens.filter(q=>!((fix.gi||sExS)&&q===tgt)&&(q===t||(q.x+(q.w||1)*grid/2>x0+eps&&q.x-(q.w||1)*grid/2<x1-eps&&q.y+(q.h||1)*grid/2>y0+eps&&q.y-(q.h||1)*grid/2<y1-eps)));
 TM=[];for(const q of list)applyDmg(q);const m=TM;TM=null;mk=null;flashR={x:x0,y:y0,w:x1-x0,h:y1-y0};setTimeout(()=>{flashR=null;draw()},1500);
 toast((fix&&fix.gi?'Giratório ':'Área ')+n+'×'+n+' · '+list.length+' alvo(s)\n'+m.slice(0,7).join('\n')+(m.length>7?'\n+'+(m.length-7)+' mais':''));draw()}
 function mkRect(){if(!mk)return null;const e=fixA*grid;return{x:mk.x-mk.w*grid/2-e,y:mk.y-mk.h*grid/2-e,w:(mk.w+2*fixA)*grid,h:(mk.h+2*fixA)*grid}}
@@ -618,7 +631,7 @@ function drawLine(){const c=lineCells();cx.fillStyle='rgba(224,138,74,.3)';cx.st
 for(const q of c){cx.fillRect(q.x-grid/2,q.y-grid/2,grid,grid);cx.strokeRect(q.x-grid/2,q.y-grid/2,grid,grid)}cx.setLineDash([]);
 const e=c[c.length-1];cx.font='bold '+grid*.6+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4/sc;cx.strokeStyle='#000';const ar=['→','↘','↓','↙','←','↖','↑','↗'][lnD];cx.strokeText(ar,e.x,e.y);cx.fillStyle='#fff';cx.fillText(ar,e.x,e.y);
 for(const b of lineBtns()){cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.fillStyle=b.k==='ok'?'#27ae60':b.k==='no'?'#c0392b':'#2980b9';cx.fill();cx.lineWidth=2/sc;cx.strokeStyle='#fff';cx.stroke();cx.fillStyle='#fff';cx.font='bold '+b.r*1.3+'px system-ui';cx.fillText(b.k==='ok'?'✓':b.k==='no'?'✕':'↻',b.x,b.y+b.r*.05)}}
-function confirmLine(){if(isAtk()&&!(fix&&fix.sp)&&lnN>alcOf(tgt)){toast('Fora de alcance: '+nameOf(tgt)+' alcança '+alcOf(tgt)+' casa(s) e a linha tem '+lnN+'.');return false}const c=lineCells(),h=grid/2,eps=1,list=tokens.filter(q=>q!==tgt&&c.some(s=>q.x+(q.w||1)*grid/2>s.x-h+eps&&q.x-(q.w||1)*grid/2<s.x+h-eps&&q.y+(q.h||1)*grid/2>s.y-h+eps&&q.y-(q.h||1)*grid/2<s.y+h-eps));
+function confirmLine(){if(isAtk()&&!(fix&&fix.sp)&&!sNoR&&lnN>alcOf(tgt)){toast('Fora de alcance: '+nameOf(tgt)+' alcança '+alcOf(tgt)+' casa(s) e a linha tem '+lnN+'.');return false}const c=lineCells(),h=grid/2,eps=1,list=tokens.filter(q=>q!==tgt&&c.some(s=>q.x+(q.w||1)*grid/2>s.x-h+eps&&q.x-(q.w||1)*grid/2<s.x+h-eps&&q.y+(q.h||1)*grid/2>s.y-h+eps&&q.y-(q.h||1)*grid/2<s.y+h-eps));
 TM=[];for(const q of list)applyDmg(q);const m=TM;TM=null;flashC=c;setTimeout(()=>{flashC=null;draw()},1500);
 toast('Linha de '+lnN+' casa(s) · '+list.length+' alvo(s)\n'+m.slice(0,7).join('\n')+(m.length>7?'\n+'+(m.length-7)+' mais':''));draw()}
 $('#dlm').onclick=()=>{const fl=curLn();if(fl&&fl.f)return;lnN=Math.max(fl?1:0,lnN-1);showFix();draw()};
@@ -639,7 +652,7 @@ function alcBase(t){const p=tlb(t.pid);return Math.max(1,t.alo||(p&&p.al)||t.al|
 function alcOf(t){let a=alcBase(t);if(t===tgt&&fix&&(t.sh||(tlb(t.pid)||{}).fid)){const p=tlb(t.pid),mal=(p&&p.mal)||t.mal;if(fix.key==='fis'&&fix.wi!==undefined){const w=wpAll(t)[fix.wi];if(w&&w.al)a=w.al;const wl=wLine(w);if(wl)a=Math.max(a,wl.n)}else if(mal&&['mag','ar','arc','agua','terra','fogo','ven','choque','acido'].includes(fix.key))a=mal}return a}
 function nameOf(t){const p=tlb(t.pid);return p?p.name:t.l}
 function isAtk(){return !!fix&&!['cura','curaA','curaRm'].includes(fix.key)}
-function lineMax(){const fl=curLn();if(fl)return fl.n;return isAtk()&&!(fix&&fix.sp)&&tgt?Math.min(20,alcOf(tgt)):20}
+function lineMax(){const fl=curLn();if(fl)return fl.n;return isAtk()&&!(fix&&fix.sp)&&tgt?Math.min(20,alcOf(tgt)):(fix&&fix.sp?30:20)}
 function rangeInfo(m){const g=grid,dx=Math.abs(tgt.x-m.x)/g-((tgt.w||1)+m.w)/2,dy=Math.abs(tgt.y-m.y)/g-((tgt.h||1)+m.h)/2,gap=Math.max(0,dx,dy),d=Math.ceil(gap-1e-6)+1,a=alcOf(tgt);return{ok:d<=a,d,a}}
 let walls=[],selW=null;
 function wEnd(w){if(w.f)return[w.x2*grid,w.y2*grid];const[dx,dy]=DIRS[w.d];return[(w.x+dx*w.n)*grid,(w.y+dy*w.n)*grid]}
@@ -1192,7 +1205,7 @@ const r=Math.round(142+(52-142)*f),g=Math.round(68+(152-68)*f),b=Math.round(173+
 const SPEL={ar:'ar',arcano:'arc',arcana:'arc',geomante:'terra',geomancia:'terra',hidro:'agua',piro:'fogo',piromante:'fogo',poiso:'ven',herval:'ven','ácido':'acido',acido:'acido','mágico':'mag',magico:'mag','físico':'fis',fisico:'fis'};
 const SPLV={aeromancia:'aer',arcanismo:'arc',geomancia:'geo',hidromancia:'hid','invocação':'inv',invocacao:'inv',piromancia:'pir',poisomancia:'poi',poiso:'poi',carisma:'car',cura:'med',medicina:'med',sabedoria:'sab',destreza:'des','força':'for',forca:'for',furtividade:'fur','distância':'des',distancia:'des'};
 const SPGL={Aeromancia:'aer',Arcanismo:'arc',Geomancia:'geo',Hidromancia:'hid','Invocação':'inv',Piromancia:'pir',Poisomancia:'poi',Guerrilha:'for','Distância':'des',Furtivo:'fur',Suporte:'car'};
-const SPMK=[[/chocad/,'Chocado','−1 de movimento','d'],[/\bcego|cegueira/,'Cego','−precisão (cego)','d'],[/molhad|molhando|molhe\b/,'Molhado','Molhado (combina com gelo e raios)','d'],[/congela|congelad/,'Congelado','Não pode se mover nem atacar por 1 turno','d'],[/lentid|lento|reduz.* movimento|diminuindo seu movimento/,'Lento','Movimento reduzido','d'],[/paraliz|paralis|prend[ea]|aprision/,'Paralisado','Preso: impede o movimento','d'],[/medo/,'Medo','Foge do conjurador','d'],[/sufocad/,'Sufocado','−5 de precisão','d'],[/confus/,'Confuso','−5 de precisão','d'],[/envenen|aplica(ndo)? veneno|aplicam veneno|aplicando veneno/,'Envenenado','Envenenado','d'],[/aleij/,'Aleijado','Impede o movimento','d'],[/incendi|pegar fogo|em chamas/,'Queimando','Em chamas','d'],[/dormir|dormindo|desmai|sonol/,'Dormindo','Dormindo / inconsciente','d'],[/encant[ea]/,'Encantado','Mente encantada','d'],[/derrub/,'Derrubado','Derrubado no chão','d'],[/desarm/,'Desarmado','Não pode usar ataques físicos','d']];
+const SPMK=[[/chocad/,'Chocado','−1 de movimento','d'],[/\bcego|cegueira/,'Cego','−precisão (cego)','d'],[/molhad|molhando|molhe\b/,'Molhado','Molhado (combina com gelo e raios)','d'],[/congela|congelad/,'Congelado','Não pode se mover nem atacar por 1 turno','d'],[/lentid|lento|reduz.* movimento|diminuindo seu movimento/,'Lento','Movimento reduzido','d'],[/paraliz|paralis|prend[ea]|aprision/,'Paralisado','Preso: impede o movimento','d'],[/medo/,'Medo','Foge do conjurador','d'],[/sufocad/,'Sufocado','−5 de precisão','d'],[/confus/,'Confuso','−5 de precisão','d'],[/envenen|aplica(ndo)? veneno|aplicam veneno|aplicando veneno/,'Envenenado','Envenenado','d'],[/aleij/,'Aleijado','Impede o movimento','d'],[/incendi|pegar fogo|em chamas/,'Queimando','Em chamas','d'],[/dormir|dormindo|desmai|sonol/,'Dormindo','Dormindo / inconsciente','d'],[/encant[ea](?!d|ment)/,'Encantado','Mente encantada','d'],[/derrub/,'Derrubado','Derrubado no chão','d'],[/desarm/,'Desarmado','Não pode usar ataques físicos','d']];
 const SPBF=[[/imortal|imortalidade/,'Imortal','Não pode morrer','b'],[/ignore qualquer dano|ignorar qualquer dano/,'Intangível','Ignora qualquer dano','b'],[/invis[ií]vel/,'Invisível','Invisível','b']];
 function spDur(t){let m=t.match(/(\d+)\s*turnos?/);if(m)return +m[1];if(/at[eé] o fim do combate/.test(t))return 99;return 1}
 function spNum(t,p){const dm=(p&&p.dm)||{},L=k=>{k=String(k).trim().replace(/^a /,'');const x=SPLV[k];return x?(((p&&p.lv)||{})[x]||0):0};let m;
@@ -1207,8 +1220,8 @@ function spRecipe(sp,p){p=p||{};const raw=String(sp.d||''),T=' '+raw.toLowerCase
 const cn=parseInt(String(sp.c||'').replace(/\D/g,''));rc.cost=/^\s*\d+\s*$/.test(String(sp.c||''))?cn:0;if(sp.c&&!/^\s*\d+\s*$/.test(String(sp.c))&&!/^\s*-\s*$/.test(String(sp.c)))rc.notes.push('custo: '+sp.c);
 const gk=SPGL[sp.g]||'sab',lvg=((p.lv)||{})[gk]||0;
 // area
-let m;if(m=T.match(/(\d+)\s*x\s*(\d+)/)){const a=+m[1],b=+m[2];if(a===b||(a<=b&&b<=a+1))rc.area=Math.max(a,b);else{rc.line=Math.min(20,Math.max(a,b));}}
-if(!rc.area&&!rc.line){if(m=T.match(/(?:linha reta|em linha|jato|raio|rajada)[^.,]*?(\d+)\s*(?:casas|espa[cç]os)/)||T.match(/(\d+)\s*(?:casas|espa[cç]os)\s+em\s+linha/))rc.line=Math.min(20,+m[1])}
+let m;if(m=T.match(/(\d+)\s*x\s*(\d+)/)){const a=+m[1],b=+m[2];if(a===b||(a<=b&&b<=a+1))rc.area=Math.max(a,b);else{rc.line=Math.min(30,Math.max(a,b));}}
+if(!rc.area&&!rc.line){if(m=T.match(/(?:linha reta|em linha|jato|raio|rajada)[^.,]*?(\d+)\s*(?:casas|espa[cç]os)/)||T.match(/(\d+)\s*(?:casas|espa[cç]os)\s+em\s+linha/))rc.line=Math.min(30,+m[1])}
 if(/todos os inimigos|todos os alvos em campo|toda a [aá]rea de batalha|todos seus inimigos|a todos\b|a tudo\b|todos os alvos\b/.test(T))rc.mode='all';
 else if(rc.line)rc.mode='line';else if(rc.area)rc.mode='area';
 const selfy=/(a si mesmo|inspire a si|ganh|receb|fique|ative|se envolva|se cubra|se fortalece|voc[eê]|conjurador)/.test(T)&&!/\balvo|inimigo|aliado/.test(T);if(selfy&&rc.mode==='point')rc.mode='self';
@@ -1264,9 +1277,46 @@ if(n==='expurgo'){rc.expurgo=1;rc.notes=[];rc.dmg=null;rc.mkE=[];rc.mkA=[];rc.co
 else if(n==='presa da serpente'){rc.poison='d10';rc.notes=[];rc.mkE=rc.mkE.filter(x=>x.n!=='Envenenado');if(rc.mode!=='area'&&rc.mode!=='line'&&rc.mode!=='all')rc.mode='point'}
 else if(/envenen|aplica(?:ndo|m)?\s+veneno|contamin|infect/.test(lw)&&!/^infus/.test(n)){rc.poison=1;rc.mkE=rc.mkE.filter(x=>x.n!=='Envenenado'&&x.n!==sp.n);if(rc.mode==='self'||rc.mode==='ally')rc.mode='point'}
 if(n==='a praga')rc.praga=1;
-if(n==='truque de magica'){rc.clone=1;rc.notes=[];rc.mkA=[];rc.mkE=[];rc.dmg=null;rc.mode='self'}}
+if(n==='truque de magica'){rc.clone=1;rc.notes=[];rc.mkA=[];rc.mkE=[];rc.dmg=null;rc.mode='self'}spFix(rc,sp,p,n)}
+function spFix(rc,sp,p,n){p=p||{};const dm=p.dm||{},lv=p.lv||{},raw=String(sp.d||''),T=raw.toLowerCase(),M=k=>{const x=SPMK.find(y=>y[1]===k);return{n:k,d:x?x[2]:'',dur:1}};
+const buff=(d)=>{rc.dmg=null;rc.d10=null;rc.mkE=[];rc.gA=0;rc.gR=0;rc.heal=0;rc.healPct=0;rc.notes=[];rc.mode='self';rc.mkA=[{n:sp.n,d,dur:spDur(T)}]};
+if(n==='nimbus')buff('+30 de dano mágico (some no dano extra do próximo ataque)');
+if(n==='alto incendiar')buff('+'+(10+10*(lv.pir||0))+' de dano mágico extra nos ataques');
+if(n==='a batalha iremos'){const ne=tokens.filter(q=>!heroOf(q)&&!(maxOf(q)>0&&curS(q,0)===0)).length;buff('+20 de dano físico por inimigo ('+ne+' inimigo(s) = +'+(20*ne)+') por 1 turno')}
+if(n==='armadura de chamas')buff('Absorve e devolve 50% do dano físico recebido');
+if(n==='baforada de fogo'){rc.mode='point'}
+if(n==='disparo balistico'){rc.gA=0;rc.mode='self';rc.mkA=[];rc.notes=['+'+(20*(lv.des||0))+' de dano extra (aplique no próximo ataque)']}
+if(n==='bastiao de nuvens'){rc.dmg=null;rc.mkE=[];rc.gR=50+(dm.mag||0);rc.mode='ally'}
+if(n==='lanca de pedra'&&rc.dmg)rc.dmg.v=(dm.terra||0)+10*(lv.geo||0);
+const gA={'fortificar':[5,10],'placa de granito':[50,20],'protecao da rocha mae':[100,20]}[n];if(gA){rc.gA=gA[0]+gA[1]*(lv.geo||0);rc.mode='ally'}
+if(n==='supernova'&&rc.dmg)rc.dmg.v=(dm.fogo||0)+Math.floor((p.hp||0)*.75);
+if(n==='golpe debilitante'){rc.wx={};rc.wxMk=[M('Aleijado')];rc.dmg=null;rc.mkE=[];rc.notes=[];rc.mode='point'}
+if(n==='ataque poderoso'){rc.strikes=1;rc.line=6;rc.mode='line';rc.dmg=null;rc.mkE=[M('Derrubado')];rc.notes=[]}
+if(n==='onda de projeteis'){rc.shots=1;rc.hits=1;rc.area=5;rc.line=0;rc.mode='area';rc.mkE=[];rc.mkA=[];rc.notes=[]}
+if(n==='chuva de projeteis'){rc.shots=3;rc.hits=1;rc.mkE=[];rc.mkA=[];rc.mode='area';rc.notes=[]}
+if(n==='mega chuva de projeteis'){rc.shots=5;rc.hits=1;rc.mkE=[];rc.mkA=[];rc.mode='area';rc.notes=[]}
+if(n==='leque de facas'){rc.strikes=2;rc.hits=1;rc.area=8;rc.selfC=1;rc.mkE=[];rc.mkA=[];rc.mode='area';rc.notes=[]}
+if(n==='arremessar faca'){rc.wx={al:10};rc.dmg=null;rc.mkA=[];rc.mkE=[];rc.notes=[];rc.mode='point'}
+if(n==='chuva vulcanica'){rc.dmg={key:'fogo',v:dm.fogo||0};rc.hits=6;rc.mkE=[];rc.notes=[];rc.mode='point'}
+if(n==='massacre'){rc.massacre=1;rc.mkE=[];rc.notes=[];rc.mode='self'}
+if(n==='primeiras notas'){rc.heal2=(dm.cura||0)+(lv.car||0);rc.mkA=[];rc.notes=[];rc.mode='ally'}
+if(n==='protecao da natureza'){rc.heal=(dm.ven||0)*(lv.poi||0);rc.mkA=[];rc.mkE=[];rc.notes=[]}
+if(n==='onda umbral')rc.gR=80;
+if(n==='os ceus respondem ao seu chamado'){rc.gR=200;rc.mode='all'}
+if(n==='eletrocalipse'){rc.gR=100;rc.poison=0}
+if(n==='disturbio solar'){rc.gR=0;rc.rmBreak=50;rc.steal=1;rc.mkA=[];rc.notes=[];rc.mode='point'}
+if(n==='correnteza'){rc.line=6;rc.mode='line'}
+if(n==='pulso de agua'||n==='supernova')rc.selfC=1;
+if(n==='nevasca')rc.mode='all';
+if(n==='catastrofe venenosa')rc.mode='area';
+if(n==='leque de gelo'){rc.mkE=rc.mkE.filter(x=>x.n!=='Molhado');rc.needWet=1}
+if(n==='iceberg')rc.mkE=rc.mkE.filter(x=>x.n!=='Molhado');
+if(n==='terremoto')rc.knockNoA=1;
+if(n==='zero absoluto'&&!rc.mkE.some(x=>x.n==='Congelado'))rc.mkE.push(M('Congelado'));
+if(rc.selfC&&rc.mode==='area'){}}
+
 function spClone(src){const d0=dmgOf(src),d={};for(const k in d0)if(d0[k])d[k]=Math.floor(d0[k]/2);const hm=Math.max(1,Math.floor(maxOf(src)/2)),c={...src,u:uid(),x:src.x+grid*(src.w||1),y:src.y,ovh:hm,hp:hm,hm,ovd:d,cl:1};delete c.mk;delete c.np;delete c.nm;tokens.push(c);say('Clone de '+nameOf(src)+' criado: '+fmt(hm)+' de vida e metade do dano. Some quando a batalha acabar.')}
-var sIgnA=false,sNoR=false,sNoV=false;
+var sIgnA=false,sNoR=false,sNoV=false,sHitMk=null,sExS=false;
 const ELK=['ar','arc','agua','fogo','terra','ven','choque','acido'];
 let AEW=new WeakMap();const AE0={vamp:0,red:0,fr:0,bk:0,elem:0,serra:0,kA:0,kR:0,neu:0,band:null,trap:0,cage:0,rm:0,mk:[]};
 function aeOf(t){const p=t&&tlb(t.pid),A=p&&p.arts;if(!A||!A.length)return AE0;const C=AEW.get(A);if(C)return C;const e={vamp:0,red:0,fr:0,bk:0,elem:0,serra:0,kA:0,kR:0,neu:0,band:null,trap:0,cage:0,rm:0,mk:[]};
@@ -1391,8 +1441,8 @@ else{ if(rc.infu){say('Infusão só em aliados.');return}
  if(rc.dmg){const rk={fis:'fisica',ar:'ar',arc:'arcano',agua:'agua',fogo:'fogo',terra:'terra',ven:'veneno',choque:'choque',acido:'acido'}[rc.dmg.key];if(rk&&(resOf(t)[rk]||0)<=-100){const pp=tlb(t.pid);say((pp?pp.name:t.l)+' é imune: a magia não funciona.');return}}
  if(rc.dmg){fix={k:-1,key:rc.dmg.key,v:rc.dmg.v+(rc.praga?100*(t.vn||0):0)};cmb=Math.max(1,rc.hits);sDbl=!!rc.dmg.dblA;try{applyDmg(t)}finally{sDbl=false}}
  if(rc.poison){const sr=tgt;let n=1;if(rc.poison==='d10'){n=1+Math.floor(Math.random()*10);say('D10 do veneno: '+n)}vnAdd(t,n,sr)}
- if(rc.rmBreak){const m=maxM(t),c=curS(t,2),q=Math.min(c,Math.floor(m*rc.rmBreak/100));if(q>0){t.mp=c-q;say('Rm de '+nameOf(t)+': −'+fmt(q)+' (quebra '+rc.rmBreak+'%)')}}
- rc.mkE.forEach(k=>{if(k.rsd){t.mk=t.mk||[];let x=t.mk.find(z=>z.n===k.n);if(!x){x={n:k.n,d:'',r:99,k:'d',rsd:{fisica:0}};t.mk.push(x)}x.rsd.fisica=Math.min(100,x.rsd.fisica+50);x.d='−'+x.rsd.fisica+'% de resistência física, até a vida chegar a 0 ou o fim da luta'}else mkAdd(t,k.n,k.d,k.dur,'d')})}
+ if(rc.rmBreak){const m=maxM(t),c=curS(t,2),q=Math.min(c,Math.floor(m*rc.rmBreak/100));if(q>0){t.mp=c-q;say('Rm de '+nameOf(t)+': −'+fmt(q)+' (quebra '+rc.rmBreak+'%)');if(rc.steal&&tgt&&tgt!==t){tgt.mp=curS(tgt,2)+q;say(nameOf(tgt)+' recebeu '+fmt(q)+' de Rm roubada.')}}}
+ rc.mkE.forEach(k=>{if(k.n==='Congelado'&&rc.needWet&&!(t.mk||[]).some(x=>x.n==='Molhado'))return;if(k.n==='Derrubado'&&rc.knockNoA&&curS(t,1)>0)return;if(k.rsd){t.mk=t.mk||[];let x=t.mk.find(z=>z.n===k.n);if(!x){x={n:k.n,d:'',r:99,k:'d',rsd:{fisica:0}};t.mk.push(x)}x.rsd.fisica=Math.min(100,x.rsd.fisica+50);x.d='−'+x.rsd.fisica+'% de resistência física, até a vida chegar a 0 ou o fim da luta'}else mkAdd(t,k.n,k.d,k.dur,'d')})}
 }finally{fix=sv.fix;xv=sv.xv;cmb=sv.cmb}}
 function spSummon(rc,at,src){const s=rc.summon;if(!s)return;const dz=DONZ[spN(rc.n||'')],p=tlib.find(q=>q.spl&&q.spl.toLowerCase()===String(rc.n||'').toLowerCase());if(!p){say('Crie o token manualmente: '+s.name+((dz?dz.hp:s.hp)?' · '+(dz?dz.hp:s.hp)+' de Pv':'')+((dz?dz.dm:s.dmg)?' · '+(dz?dz.dm:s.dmg)+' de dano':'')+((dz?dz.al:s.al)?' · alcance '+(dz?dz.al:s.al):'')+(dz?' · magias: '+dz.sp.join(', '):'')+' (ligue o token à magia no campo "Magia")');return}
 const sp0=tlb(src.pid)||{},ib=sp0.ib||src.ib||{},n=ib.n||0,pc=1+(5*n+(ib.invp||0))/100;place(p,at);const t=tokens[tokens.length-1];t.ib=ib;t.hm=Math.floor((dz?dz.hp:(s.hp||p.hp||0))+10*n+(ib.ipv||0));t.hp=t.hm;t.ovh=t.hm;const d={...(p.dm||{})};
@@ -1408,23 +1458,26 @@ try{let skip=false;
 if(rc.d10){const b=fx0.b|0,d=1+Math.floor(Math.random()*20),tot=d+b;cap.push('D20: '+d+(b?(b>0?' +':' ')+b:'')+' = '+tot);if(tot>10){const d2=1+Math.floor(Math.random()*10),row=rc.d10.find(x=>d2>=x[0]&&d2<=x[1]),ex=row?row[2]:0;cap.push('D10: '+d2+' → +'+ex+' de dano extra');fix={...fx0,rc:{...rc,dmg:{...rc.dmg,v:(rc.dmg?rc.dmg.v:0)+ex}}}}else{cap.push('Errou a magia.');skip=true}}
 if(skip){mk=null}
 else if(rc.expurgo){const L=tokens.filter(q=>q.vn>0),bv=((spCaster(src).dm)||{}).ven||0;if(!L.length){toast=old;toast('Nenhum alvo envenenado.');return false}const sv=TM;TM=[];sNoV=true;try{for(const q of L){fix={k:-1,key:'ven',v:bv*q.vn};say('Expurgo ×'+q.vn+':');applyDmg1(q);delete q.vn}}finally{sNoV=false;fix=fx0;cap.push(...TM);TM=sv}mk=null}
+else if(rc.massacre){const L=tokens.filter(q=>q!==src&&!heroOf(q)&&maxOf(q)>0&&curS(q,0)>0);if(!L.length)cap.push('Nenhum inimigo em campo.');L.forEach(q=>{const m=maxOf(q),c=curS(q,0),v=Math.min(c,Math.floor(m*.2));q.hp=c-v;cap.push('Massacre em '+nameOf(q)+': −'+fmt(v)+' vida'+(q.hp===0?' · sem vida':''))});mk=null}
+else if(rc.heal2){const T0=mk&&mk.t;if(!T0||!heroOf(T0)){toast=old;toast('Marque um aliado.');return false}const o2=tokens.filter(q=>q!==T0&&heroOf(q)&&!(maxOf(q)>0&&curS(q,0)===0)).sort((a,b)=>Math.hypot(a.x-T0.x,a.y-T0.y)-Math.hypot(b.x-T0.x,b.y-T0.y))[0];const sv=TM;TM=[];try{[T0,o2].filter(Boolean).forEach(q=>{fix={k:-1,key:'cura',v:rc.heal2};xv=0;applyHeal(q)})}finally{fix=fx0;cap.push(...TM);TM=sv}mk=null}
 else if(rc.clone){const sv=TM;TM=[];try{spClone(src)}finally{cap.push(...TM);TM=sv}mk=null}
 else if(rc.wx){const X=rc.wx,w=wpAll(src)[fx0.wi];if(!w||(X.ranged&&!/^(Arcos|Bestas|Armas de fogo)/.test(w.g||''))){toast=old;toast(X.ranged?'Escolha uma arma de longa distância.':'Escolha uma arma.');return false}
  const mk0=mk,fa0=fixA,hit=(v,ex)=>{fix={k:0,key:'fis',v,wi:fx0.wi,wn:w.n,am:fx0.am||'',...(ex||{})};return confirmArea()};let n=0;
  try{if(X.all){const L=tokens.filter(q=>q!==src&&!heroOf(q)&&!(maxOf(q)>0&&curS(q,0)===0));sNoR=true;try{for(const q of L){mk={x:q.x,y:q.y,w:q.w||1,h:q.h||1,t:q};if(hit(w.d)===false)break;n++}}finally{sNoR=false}if(!L.length)cap.push('Nenhum inimigo em campo.');else if(n<L.length)cap.push('Atingiu '+n+' de '+L.length+' inimigo(s).')}
  else if(X.gi){fixA=1;if(hit(w.d,{gi:true})!==false)n=1}
  else{if(!mk0){toast=old;toast('Marque o alvo no mapa primeiro.');return false}const T0=mk0.t,semRm=T0&&curS(T0,2)===0;
+  if(X.al){const ri=rangeInfo(mk0);if(ri.d>X.al){toast=old;toast('Fora de alcance: a magia alcança '+X.al+' casas e o alvo está a '+ri.d+'.');return false}sNoR=true}sHitMk=rc.wxMk||null;
   const NS=X.seq||1;for(let i=0;i<NS;i++){mk={...mk0};const v=X.mult?w.d*X.mult:X.add?w.d+X.add:X.pv?w.d+curS(src,0):X.seq?w.d+X.step*i:w.d;sDbl=!!X.dblA;sIgnA=!!X.ignA;let r2;try{r2=hit(v)}finally{sDbl=false;sIgnA=false}if(r2===false)break;n++}
   if(n&&X.fear&&T0&&semRm){mkAdd(T0,'Medo','o alvo tentará fugir para longe',1,'d');cap.push(nameOf(T0)+' está com Medo.')}
-  if(X.seq&&n<NS)cap.push('Parou após '+n+' de '+NS+' golpes.')}}finally{fixA=fa0;fix=fx0;mk=null}
+  if(X.seq&&n<NS)cap.push('Parou após '+n+' de '+NS+' golpes.')}}finally{fixA=fa0;fix=fx0;mk=null;sNoR=false;sHitMk=null}
  if(!n&&!X.all){r=false}}
 else if(rc.shots||rc.strikes){const NS=rc.shots||rc.strikes,w=wpAll(src)[fx0.wi];if(!w||(rc.shots&&!/^(Arcos|Bestas|Armas de fogo)/.test(w.g||''))){toast=old;toast(rc.shots?'Escolha uma arma de longa distância.':'Escolha uma arma.');return false}
- const mk0=mk;if(!mk0&&!lnN){toast=old;toast('Marque um ponto no mapa primeiro.');return false}let n=0;
- for(let i=0;i<NS;i++){mk=mk0&&{...mk0};fix={k:0,key:'fis',v:w.d,wi:fx0.wi,wn:w.n,am:fx0.am||''};const r2=confirmArea();if(r2===false||(!lnN&&mk!==null))break;n++}
+ const mk0=rc.selfC?{x:src.x,y:src.y,w:src.w||1,h:src.h||1,t:null}:mk;if(!mk0&&!lnN){toast=old;toast('Marque um ponto no mapa primeiro.');return false}let n=0;sHitMk=rc.mkE.length?rc.mkE:null;sExS=!!rc.selfC;if(lnN||rc.selfC)sNoR=true;
+ try{for(let i=0;i<NS;i++){mk=mk0&&{...mk0};fix={k:0,key:'fis',v:w.d,wi:fx0.wi,wn:w.n,am:fx0.am||''};const r2=confirmArea();if(r2===false||(!lnN&&mk!==null))break;n++}}finally{sHitMk=null;sExS=false;sNoR=false}
  fix=fx0;mk=null;if(n<NS)cap.push('Parou após '+n+' de '+NS+(rc.shots?' disparo(s).':' ataque(s).'));if(!n){r=false}}
 else if(rc.wall){if(!mk){toast=old;toast('Marque onde posicionar a parede.');return false}const[,,x0,y0]=wallSeg(mk);walls.push({x:x0,y:y0,n:rc.wall.n,d:lnD,sp:1,o:src.u,r:rc.wall.dur});cap.push('Parede de '+rc.wall.n+' casas criada'+(rc.wall.dur<99?' ('+rc.wall.dur+' turno(s) do conjurador)':' (até o fim da batalha)'));mk=null;selW=null}
 else if(rc.mode==='all'||rc.mode==='self'){const sv=TM;TM=[];try{if(rc.mode==='all')tokens.filter(q=>q!==src).forEach(q=>{if(heroOf(q)){if(/aliados/.test(rc.raw.toLowerCase()))spApply(q)}else spApply(q)});else spApply(src)}finally{cap.push(...TM);TM=sv}mk=null}
-else{const had=!!mk||!!lnN;r=confirmArea0();if(r===false||!(lnN?true:(had&&mk===null))){toast=old;if(cap.length)toast(cap.join('\n'));return false}}
+else{if(rc.selfC)mk={x:src.x,y:src.y,w:src.w||1,h:src.h||1,t:null};const had=!!mk||!!lnN;sExS=!!rc.selfC;try{r=confirmArea0()}finally{sExS=false}if(r===false||!(lnN?true:(had&&mk===null))){toast=old;if(cap.length)toast(cap.join('\n'));return false}}
 if(r===false){toast=old;if(cap.length)toast(cap.join('\n'));return false}
 if(need>0)src.np=Math.max(0,(src.np??src.nm)-need);if(rmh){src.rmU=1;cap.push('Runa de Mana: custo pela metade')}
 if(cmk&&(rc.cost||0)>0){src.mk=src.mk.filter(x=>x!==cmk);if(!src.mk.length)delete src.mk}
@@ -1436,7 +1489,7 @@ toast((rc.n||'Magia')+(need?' (−'+fmt(need)+' mana)':'')+':\n'+(cap.slice(0,9)
 draw();save();lastTok='';pubSoon();return r}
 function runSp(m,pid,reply){const src=tokens.find(t=>t.u===m.src),p=src&&tlb(src.pid),s=src&&spList(src).find(x=>x.id===m.sp);if(!src||!s||!heroOf(src)){reply({t:'msg',text:'Magia inválida.'});return}
 const rc=spRecipe(s,spCaster(src));rc.n=s.n;rc.id=s.id;const sv={tgt,fix,fixA,mk,lnN,lnD,xv,pen,cmb},who=nickNow(pid)||'Jogador',cap=[],old=toast;
-tgt=src;fix={k:-1,key:spKey(rc),v:0,wn:s.n,sp:s,rc,wi:m.wi===undefined?undefined:m.wi|0,b:Math.max(-20,Math.min(50,m.b|0)),am:String(m.am||'').slice(0,60)};fixA=rc.area?Math.min(8,Math.ceil((rc.area-1)/2)):0;lnN=rc.line?Math.min(20,rc.line):0;lnD=(((m.ld|0)%8)+8)%8;mk=null;
+tgt=src;fix={k:-1,key:spKey(rc),v:0,wn:s.n,sp:s,rc,wi:m.wi===undefined?undefined:m.wi|0,b:Math.max(-20,Math.min(50,m.b|0)),am:String(m.am||'').slice(0,60)};fixA=rc.area?Math.min(8,Math.ceil((rc.area-1)/2)):0;lnN=rc.line?Math.min(30,rc.line):0;lnD=(((m.ld|0)%8)+8)%8;mk=null;
 if(rc.mode==='self'||rc.mode==='all')mk={x:src.x,y:src.y,w:src.w||1,h:src.h||1,t:src};else if(!lnN){const mm=m.mk||{},t=mm.tu?tokens.find(z=>z.u===mm.tu):null;mk=t?{x:t.x,y:t.y,w:t.w||1,h:t.h||1,t}:{x:snap(+mm.x||0,1),y:snap(+mm.y||0,1),w:1,h:1,t:null}}
 xv=0;pen=false;cmb=Math.max(1,rc.hits||1);toast=t=>{cap.push(t)};
 try{confirmArea()}catch(e){cap.push('Erro ao conjurar.')}finally{cmb=sv.cmb;toast=old;tgt=sv.tgt;fix=sv.fix;fixA=sv.fixA;mk=sv.mk;lnN=sv.lnN;lnD=sv.lnD;xv=sv.xv;pen=sv.pen}
@@ -1472,7 +1525,7 @@ $('#dsp').onclick=e=>{const b=e.target.closest('button');if(!b||!tgt)return;cons
 fix={k:-1,key:spKey(rc),v:rc.dmg?rc.dmg.v:(rc.heal||rc.healPct||rc.gA||rc.gR||0),wn:s.n,sp:s,rc};fixA=rc.area?Math.min(8,Math.ceil((rc.area-1)/2)):0;lnN=rc.line||0;lnD=0;cmb=Math.max(1,rc.hits||1);mk=null;pen=false;
 if(rc.d10){const b=prompt('Bônus no D20 (ex.: 2). Se o total passar de 10, rola o D10.','0');fix.b=parseInt(b)||0}
 if(rc.shots||rc.strikes||rc.wx){const lg=rc.shots||(rc.wx&&rc.wx.ranged),W=wpAll(tgt).map((w,i)=>[w,i]).filter(x=>lg?/^(Arcos|Bestas|Armas de fogo)/.test(x[0].g||''):true);if(!W.length){toast(lg?'Este herói não tem arma de longa distância.':'Este herói não tem arma.');fix=null;showFix();return}let c=W[0];if(W.length>1){const a=prompt('Qual arma?\n'+W.map((x,i)=>(i+1)+' - '+x[0].n).join('\n'),'1');c=W[(parseInt(a)||1)-1]||W[0]}fix.wi=c[1];if(/^Armas de fogo/.test(c[0].g||'')&&(!c[0].m||nrm(c[0].m)==='qualquer')){const a=prompt('Qual munição?');if(a)fix.am=a.trim()}}
-if(rc.mode==='self'||rc.mode==='all')mk={x:tgt.x,y:tgt.y,w:tgt.w||1,h:tgt.h||1,t:tgt};showFix();draw();spOpen=false;spUI();if(rc.notes.length)toast('✋ '+rc.notes.join('\n'))};
+if(rc.mode==='self'||rc.mode==='all')mk={x:tgt.x,y:tgt.y,w:tgt.w||1,h:tgt.h||1,t:tgt};if(rc.selfC)mk={x:tgt.x,y:tgt.y,w:tgt.w||1,h:tgt.h||1,t:null};showFix();draw();spOpen=false;spUI();if(rc.notes.length)toast('✋ '+rc.notes.join('\n'))};
 
 $('#cbsk').onclick=()=>{const t=tgt;if(!t){toast('Selecione um token.');return}mkTick(t);draw();save();lastTok='';pubSoon()};
 setInterval(()=>{$('#cbsk').hidden=!(ROLE==='gm'&&!PV)},1000);
